@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yasmine Bouhajra Academy</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10152b;color:white;font-family:Arial}
+header{padding:22px;background:#1c2342;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:22px;color:#d6a5ff;font-weight:bold}
+nav{display:flex;gap:12px;flex-wrap:wrap}
+button{border:0;padding:11px 16px;border-radius:10px;background:#9068ed;color:white;cursor:pointer}
+nav button{background:transparent}
+.hero{text-align:center;padding:65px 15px;background:linear-gradient(120deg,#49317e,#172d54)}
+.hero h1{font-size:35px}
+.hero p{line-height:1.8;color:#ddd}
+main{padding:25px 6%}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:17px}
+.card{background:#202a4a;padding:20px;border-radius:16px;border:1px solid #39446b}
+.card h3{color:#d6a5ff}
+.card p{color:#c5cbe0;line-height:1.8}
+.lesson{display:none;background:#202a4a;padding:24px;border-radius:16px;margin-top:20px;line-height:2}
+.lesson h2{color:#d6a5ff}
+.lesson h3{color:#f2a6d5}
+input{padding:12px;border-radius:8px;border:0;width:100%;margin:10px 0}
+footer{text-align:center;background:#1c2342;padding:25px;color:#aaa;margin-top:40px}
+.light{background:#f2f2fa;color:#202442}
+.light .card,.light .lesson{background:white;color:#202442}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">✦ Yasmine Academy</div>
+<nav>
+<button onclick="home()">الرئيسية</button>
+<button onclick="filter('all')">جميع الدروس</button>
+<button onclick="filter('ar')">الأدب العربي</button>
+<button onclick="filter('fr')">الأدب الفرنسي</button>
+</nav>
+<button onclick="document.body.classList.toggle('light')">☀</button>
+</header>
+
+<section class="hero">
+<h1>أهلاً بك في Yasmine Academy</h1>
+<p>اكتشف الأدب العربي والفرنسي بطريقة سهلة وممتعة.</p>
+<p>تعلم • اقرأ • اكتشف • طور معرفتك</p>
+</section>
+
+<main>
+<h2>📚 مكتبة الدروس</h2>
+<input id="search" placeholder="ابحث عن درس..." oninput="search()">
+
+<div class="grid" id="courses"></div>
+<div class="lesson" id="content"></div>
+</main>
+
+<footer>
+<h3>Yasmine Bouhajra Academy</h3>
+<p>المعرفة بداية النجاح ✨</p>
+<p>© 2026 All Rights Reserved</p>
+</footer>
+
+<script>
+const lessons=[
+{title:"ما هو الأدب؟",cat:"ar",icon:"📚",
+ar:"الأدب فن التعبير بالكلمات عن الأفكار والمشاعر.",
+fr:"La littérature exprime les idées et les sentiments.",
+events:"التعبير عن الإنسان، الخيال، الإبداع، الثقافة.",
+ex:"القصة والشعر والرواية.",
+},
+{title:"الشعر",cat:"ar",icon:"📝",
+ar:"الشعر كلام فني يعبر عن المشاعر والأفكار.",
+fr:"La poésie est un art qui exprime les sentiments.",
+events:"الوزن، القافية، الصور الشعرية، العاطفة.",
+ex:"قصيدة عن الوطن أو الطبيعة."},
+{title:"القصة",cat:"ar",icon:"📖",
+ar:"القصة نص سردي يروي أحداثاً وشخصيات.",
+fr:"Le récit raconte des événements et des personnages.",
+events:"البداية، الأحداث، العقدة، الحل، النهاية.",
+ex:"قصة طفل يساعد صديقه."},
+{title:"الرواية",cat:"ar",icon:"📕",
+ar:"الرواية عمل أدبي سردي طويل.",
+fr:"Le roman est un récit littéraire généralement long.",
+events:"الشخصيات، الزمان، المكان، الأحداث، الراوي.",
+ex:"رواية اجتماعية أو تاريخية."},
+{title:"المسرح",cat:"ar",icon:"🎭",
+ar:"المسرح فن يعتمد على الحوار وتمثيل الأحداث.",
+fr:"Le théâtre est un art fondé sur le dialogue et la représentation.",
+events:"الشخصيات، الحوار، المشاهد، الصراع، النهاية.",
+ex:"مسرحية عن التعاون."},
+{title:"التشبيه",cat:"ar",icon:"💡",
+ar:"التشبيه هو مقارنة شيء بشيء آخر.",
+fr:"La comparaison rapproche deux éléments.",
+events:"المشبه، المشبه به، أداة التشبيه، وجه الشبه.",
+ex:"العلم كالنور."},
+{title:"الاستعارة",cat:"ar",icon:"✨",
+ar:"الاستعارة تعبير مجازي يقوم على المشابهة.",
+fr:"La métaphore est une comparaison sans outil.",
+events:"المعنى الحقيقي، المعنى المجازي، المشابهة.",
+ex:"ابتسمت الحياة."},
+{title:"Le roman",cat:"fr",icon:"📘",
+ar:"الرواية عمل أدبي طويل.",
+fr:"Le roman est une œuvre narrative en prose.",
+events:"Personnages, narrateur, temps, espace, intrigue.",
+ex:"Un roman raconte une histoire."},
+{title:"La poésie",cat:"fr",icon:"🌸",
+ar:"الشعر فن أدبي يعتمد على الإيقاع والصور.",
+fr:"La poésie exprime les émotions avec un langage artistique.",
+events:"Vers, rimes, rythme, images poétiques.",
+ex:"Un poème sur la nature."},
+{title:"Le théâtre",cat:"fr",icon:"🎬",
+ar:"المسرح فن يعتمد على الحوار والتمثيل.",
+fr:"Le théâtre est destiné à être joué sur scène.",
+events:"Actes, scènes, dialogues, personnages.",
+ex:"Une pièce de théâtre."},
+{title:"La nouvelle",cat:"fr",icon:"📄",
+ar:"القصة القصيرة نص سردي موجز.",
+fr:"La nouvelle est un récit court.",
+events:"Situation initiale, événements, chute.",
+ex:"Une nouvelle raconte un événement bref."},
+{title:"Les figures de style",cat:"fr",icon:"💎",
+ar:"الصور البلاغية تجعل التعبير أكثر جمالاً.",
+fr:"Les figures de style rendent le langage plus expressif.",
+events:"Comparaison, métaphore, personnification.",
+ex:"Il est fort comme un lion."}
+];
+
+const courses=document.getElementById("courses");
+const content=document.getElementById("content");
+
+function render(data){
+ courses.innerHTML="";
+ data.forEach((l)=>{
+ let index=lessons.indexOf(l);
+ courses.innerHTML+=`
+ <div class="card">
+ <div style="font-size:30px">${l.icon}</div>
+ <h3>${l.title}</h3>
+ <p>${l.ar}</p>
+ <button onclick="openLesson(${index})">اقرأ الدرس</button>
+ </div>`;
+ });
+}
+
+function openLesson(i){
+ const l=lessons[i];
+ content.style.display="block";
+ content.innerHTML=`
+ <h2>${l.icon} ${l.title}</h2>
+ <h3>📖 الشرح بالعربية</h3>
+ <p>${l.ar}</p>
+ <h3>🇫🇷 Explication en français</h3>
+ <p>${l.fr}</p>
+ <h3>⭐ أهم الأفكار والعناصر</h3>
+ <p>${l.events}</p>
+ <h3>✏️ مثال</h3>
+ <p>${l.ex}</p>
+ <button onclick="content.style.display='none'">إغلاق الدرس</button>`;
+ content.scrollIntoView({behavior:"smooth"});
+}
+
+function filter(cat){
+ content.style.display="none";
+ render(cat==="all"?lessons:lessons.filter(l=>l.cat===cat));
+}
+
+function search(){
+ let q=document.getElementById("search").value.toLowerCase();
+ render(lessons.filter(l=>
+ l.title.toLowerCase().includes(q)||
+ l.ar.toLowerCase().includes(q)||
+ l.fr.toLowerCase().includes(q)
+ ));
+}
+
+function home(){
+ document.getElementById("search").value="";
+ filter("all");
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+render(lessons);
+</script>
+</body>
+</html>
